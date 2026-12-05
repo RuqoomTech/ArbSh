@@ -231,6 +231,103 @@ public sealed class HostContractTests
         Assert.Empty(error);
     }
 
+    [Fact]
+    public async Task Process_InteractiveStoppedByItsHost_LeavesNoChildProcess()
+    {
+        // Qalam's stop sends SIGTERM on Linux and kills arbsh on Windows; neither may orphan the command's tree.
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        string root = Path.Combine(Path.GetTempPath(), $"أربش إيقاف {Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        string trigger = Path.Combine(root, "ابدأ");
+        string childPidFile = Path.Combine(root, "معرف-الابن");
+        File.WriteAllText(trigger, "ابدأ");
+        var startInfo = new ProcessStartInfo(ResolveDotNetHost())
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false),
+            UseShellExecute = false
+        };
+        startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "arbsh.dll"));
+        startInfo.ArgumentList.Add("--interactive");
+
+        using Process arbsh = Process.Start(startInfo)!;
+        int childPid = 0;
+        try
+        {
+            Task<string> output = arbsh.StandardOutput.ReadToEndAsync();
+            Task<string> error = arbsh.StandardError.ReadToEndAsync();
+            arbsh.StandardInput.WriteLine(
+                $"{Quote(ResolveDotNetHost())} {Quote(FixtureAssemblyPath)} spawn-tree {Quote(trigger)} {Quote(childPidFile)}");
+            arbsh.StandardInput.Flush();
+
+            var stopwatch = Stopwatch.StartNew();
+            while (!File.Exists(childPidFile) || new FileInfo(childPidFile).Length == 0)
+            {
+                Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(30), "لم يبدأ ابن العملية المساعدة.");
+                await Task.Delay(25);
+            }
+
+            childPid = int.Parse(File.ReadAllText(childPidFile), System.Globalization.CultureInfo.InvariantCulture);
+            if (OperatingSystem.IsWindows())
+            {
+                arbsh.Kill();
+            }
+            else
+            {
+                Assert.Equal(0, SendSignal(arbsh.Id, SigTerm));
+            }
+
+            await arbsh.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+            stopwatch.Restart();
+            while (IsAlive(childPid))
+            {
+                Assert.True(
+                    stopwatch.Elapsed < TimeSpan.FromSeconds(10),
+                    $"بقيت العملية الابنة {childPid} بعد إيقاف أربش.\n{await output}\n{await error}");
+                await Task.Delay(25);
+            }
+        }
+        finally
+        {
+            if (!arbsh.HasExited)
+            {
+                arbsh.Kill(entireProcessTree: true);
+            }
+
+            if (childPid != 0 && IsAlive(childPid))
+            {
+                using Process child = Process.GetProcessById(childPid);
+                child.Kill();
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private const int SigTerm = 15;
+
+    [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "kill", SetLastError = true)]
+    private static extern int SendSignal(int processId, int signal);
+
+    private static bool IsAlive(int processId)
+    {
+        try
+        {
+            using Process process = Process.GetProcessById(processId);
+            return !process.HasExited;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
     private static HostCommandLine Command(string command) => new(HostMode.Command, Command: command);
 
     private static (int Code, string Output, string Error) Run(

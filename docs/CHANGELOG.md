@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Console host cancellation**: `Ctrl + C` in `arbsh --interactive` cancels
+  the running command and its process tree and keeps the shell; when idle it
+  still ends the shell. On `SIGTERM` (how Qalam's stop button ends ArbSh on
+  Linux) the host cancels the running command and background jobs before it
+  exits, so no child process outlives it. On Windows, killing `arbsh` closes
+  its Job Objects, which already ends the trees.
+
 ## [0.9.1] - 2026-11-17
 
 ### Added

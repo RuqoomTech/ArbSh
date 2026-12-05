@@ -11,6 +11,8 @@ namespace ArbSh.Console
     internal static class Program
     {
         private const string ExitCommand = "اخرج";
+        private static CancellationTokenSource? s_runningCommand;
+        private static readonly ManualResetEventSlim s_idle = new(initialState: true);
 
         private static int Main(string[] args)
         {
@@ -65,6 +67,25 @@ namespace ArbSh.Console
 
             ArabicConsoleInput.Initialize(ArabicConsoleInput.InputStrategy.Auto);
 
+            // Ctrl+C cancels the running command and keeps the shell; when idle it ends the shell as before.
+            System.Console.CancelKeyPress += (_, e) =>
+            {
+                if (Volatile.Read(ref s_runningCommand) is { } running)
+                {
+                    e.Cancel = true;
+                    running.Cancel();
+                }
+            };
+
+            // A host stopping arbsh (Qalam's stop button sends SIGTERM) must not leave the
+            // command's process tree or background jobs behind, so end them before the runtime exits.
+            using PosixSignalRegistration terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ =>
+            {
+                Volatile.Read(ref s_runningCommand)?.Cancel();
+                s_idle.Wait(TimeSpan.FromSeconds(5));
+                session.Jobs.StopAll(TimeSpan.FromSeconds(5));
+            });
+
             try
             {
                 while (true)
@@ -97,9 +118,17 @@ namespace ArbSh.Console
                         break;
                     }
 
+                    var cancellation = new CancellationTokenSource();
+                    s_idle.Reset();
+                    Volatile.Write(ref s_runningCommand, cancellation);
                     try
                     {
-                        ShellEngine.ExecuteInput(inputLine, sink, executionOptions, session);
+                        ShellEngine.ExecuteInput(
+                            inputLine, sink, executionOptions, session, cancellationToken: cancellation.Token);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        // The executor already reported the cancellation and its exit code.
                     }
                     catch (NotImplementedException ex)
                     {
@@ -108,6 +137,11 @@ namespace ArbSh.Console
                     catch (Exception ex)
                     {
                         sink.WriteError($"ERROR: {ex.Message}");
+                    }
+                    finally
+                    {
+                        Volatile.Write(ref s_runningCommand, null);
+                        s_idle.Set();
                     }
                 }
             }
