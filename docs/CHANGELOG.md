@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`رمز-الخروج`**: Prints the exit code of the previous statement, so a
+  host such as Qalam's panel, or a user, can read it after `تشغيل` or an
+  external command.
 - **Console host cancellation**: `Ctrl + C` in `arbsh --interactive` cancels
   the running command and its process tree and keeps the shell; when idle it
   still ends the shell. On `SIGTERM` (how Qalam's stop button ends ArbSh on

@@ -16,6 +16,7 @@ public sealed class ArabicCommandSurfaceTests
     [InlineData("المسار")]
     [InlineData("اعرض")]
     [InlineData("تشغيل")]
+    [InlineData("رمز-الخروج")]
     public void Find_ResolvesArabicCommandNames(string commandName)
     {
         Type? cmdletType = CommandDiscovery.Find(commandName);
@@ -49,6 +50,7 @@ public sealed class ArabicCommandSurfaceTests
         Assert.Contains("المسار", commands.Keys);
         Assert.Contains("اعرض", commands.Keys);
         Assert.Contains("تشغيل", commands.Keys);
+        Assert.Contains("رمز-الخروج", commands.Keys);
         Assert.DoesNotContain("Get-Help", commands.Keys);
         Assert.DoesNotContain("Get-Command", commands.Keys);
         Assert.DoesNotContain("Write-Output", commands.Keys);
@@ -128,6 +130,7 @@ public sealed class ArabicCommandSurfaceTests
     [InlineData("انتقل")]
     [InlineData("المسار")]
     [InlineData("اعرض")]
+    [InlineData("رمز-الخروج")]
     public void EveryEngineCommand_CompletesSmokeExecution(string commandName)
     {
         string root = Path.Combine(Path.GetTempPath(), $"أربش أوامر {Guid.NewGuid():N}");

@@ -328,6 +328,17 @@ public sealed class HostContractTests
         }
     }
 
+    [Fact]
+    public void Run_LastExitCodeReportsThePreviousStatement()
+    {
+        (int code, string output, string error) = Run(Command(
+            $"{Quote(ResolveDotNetHost())} {Quote(FixtureAssemblyPath)} streams out err 7; رمز-الخروج; رمز-الخروج"));
+
+        Assert.Equal(HostExitCodes.Success, code);
+        Assert.EndsWith("7\n0\n", output.Replace("\r\n", "\n"));
+        Assert.Contains("err", error);
+    }
+
     private static HostCommandLine Command(string command) => new(HostMode.Command, Command: command);
 
     private static (int Code, string Output, string Error) Run(
