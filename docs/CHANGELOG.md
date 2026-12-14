@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Console line editor**: `arbsh --interactive` on a terminal (Windows
+  Terminal, Qalam's panel, Linux terminals) now has what ArbSh.Terminal has:
+  `↑`/`↓` history shared with ArbSh.Terminal's history file, `Tab` completion
+  of commands and paths with the candidates listed when they differ, and
+  multiline input (an open quote or bracket, or a trailing `|`, continues on a
+  `>>` line). `Ctrl + C` at the prompt abandons the line, and on a terminal
+  it no longer ends an idle shell; `اخرج` or `Ctrl + D` on an empty line
+  does. The line is drawn with VT
+  sequences and redrawn when the terminal is resized.
+
+### Fixed
+- **Relaunching into Windows Terminal**: A host that sets `TERM` (other than
+  `dumb`) is trusted as a capable terminal, so ArbSh no longer relaunches
+  itself into Windows Terminal from Qalam's panel or similar hosts.
+- **Prompt redraw**: Editing a line no longer leaves a stray letter of the
+  prompt behind («أأربش»).
+- **Arabic marks on a terminal**: A mark such as tanween stays on its letter
+  after display reordering instead of landing on the cell before it.
+
 ## [0.9.2] - 2026-12-14
 
 ### Added

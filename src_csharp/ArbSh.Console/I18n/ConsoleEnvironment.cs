@@ -174,6 +174,13 @@ namespace ArbSh.Console.I18n
             {
                 return ArabicSupportLevel.Good;
             }
+
+            // مضيف يعلن طرفية VT (لوحة قلم، طرفيات لينكس) يكفيه أن يرسم ما يشكّله أربش ويرتبه بنفسه، فلا داعي لإعادة التشغيل في Windows Terminal.
+            string? term = Environment.GetEnvironmentVariable("TERM");
+            if (!string.IsNullOrEmpty(term) && term != "dumb")
+            {
+                return ArabicSupportLevel.Good;
+            }
             
             if (info.IsPowerShell)
             {

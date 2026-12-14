@@ -1,4 +1,4 @@
-using ArbSh.Terminal.Input;
+using ArbSh.Core.Hosting;
 
 namespace ArbSh.Test;
 

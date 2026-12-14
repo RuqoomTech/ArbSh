@@ -1,4 +1,4 @@
-namespace ArbSh.Terminal.Input;
+namespace ArbSh.Core.Hosting;
 
 /// <summary>
 /// يمثل نطاق تحديد منطقي داخل مخزن الإدخال.

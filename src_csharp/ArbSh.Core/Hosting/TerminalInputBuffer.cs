@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ArbSh.Terminal.Input;
+namespace ArbSh.Core.Hosting;
 
 /// <summary>
 /// يمثل مخزن إدخال منطقي مع موضع مؤشر وتحديد.

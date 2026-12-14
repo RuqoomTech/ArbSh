@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using ArbSh.Core;
+using ArbSh.Core.Hosting;
 using ArbSh.Console.I18n;
 
 namespace ArbSh.Console
@@ -11,6 +12,8 @@ namespace ArbSh.Console
     internal static class Program
     {
         private const string ExitCommand = "اخرج";
+        private const string Prompt = "أربش> ";
+        private const string ContinuationPrompt = ">> ";
         private static CancellationTokenSource? s_runningCommand;
         private static readonly ManualResetEventSlim s_idle = new(initialState: true);
 
@@ -35,6 +38,7 @@ namespace ArbSh.Console
 
             System.Console.InputEncoding = Encoding.UTF8;
             System.Console.OutputEncoding = Encoding.UTF8;
+            WindowsConsoleApi.EnableVirtualTerminalOutput();
 
             var sink = new ConsoleExecutionSink();
             var session = new ShellSessionState(ResolveInitialWorkingDirectory(commandLine.WorkingDirectory, sink));
@@ -67,13 +71,19 @@ namespace ArbSh.Console
 
             ArabicConsoleInput.Initialize(ArabicConsoleInput.InputStrategy.Auto);
 
-            // Ctrl+C cancels the running command and keeps the shell; when idle it ends the shell as before.
+            // Ctrl+C cancels the running command and keeps the shell; at the prompt the line editor reads it
+            // as a key and clears the line. On a terminal it never ends the shell (اخرج or Ctrl+D do); with
+            // redirected input it still ends an idle shell as before.
             System.Console.CancelKeyPress += (_, e) =>
             {
                 if (Volatile.Read(ref s_runningCommand) is { } running)
                 {
                     e.Cancel = true;
                     running.Cancel();
+                }
+                else if (!System.Console.IsInputRedirected)
+                {
+                    e.Cancel = true;
                 }
             };
 
@@ -86,6 +96,10 @@ namespace ArbSh.Console
                 session.Jobs.StopAll(TimeSpan.FromSeconds(5));
             });
 
+            var history = new CommandHistory(CommandHistory.DefaultFilePath);
+            var editor = new ConsoleLineEditor(history, (text, caret) => TabCompletion.Complete(text, caret, session.CurrentDirectory));
+            string? pendingInput = null;
+
             try
             {
                 while (true)
@@ -95,7 +109,26 @@ namespace ArbSh.Console
                     if (!System.Console.IsInputRedirected)
                     {
                         // Read RTL interactively while preserving logical order for parser/executor.
-                        inputLine = RTLConsoleInput.ReadRTLLine();
+                        inputLine = editor.ReadLine(pendingInput is null ? Prompt : ContinuationPrompt, out bool interrupted);
+                        if (interrupted)
+                        {
+                            pendingInput = null;
+                            continue;
+                        }
+
+                        if (inputLine is not null)
+                        {
+                            // اقتباس أو قوس مفتوح أو «|» في آخر السطر: ينتظر الأمر سطرًا آخر.
+                            string fullInput = pendingInput is null ? inputLine : pendingInput + "\n" + inputLine;
+                            pendingInput = Parser.IsIncomplete(fullInput) ? fullInput : null;
+                            if (pendingInput is not null)
+                            {
+                                continue;
+                            }
+
+                            inputLine = fullInput;
+                            history.Add(Parser.ToSingleLine(inputLine.Trim()));
+                        }
                     }
                     else
                     {

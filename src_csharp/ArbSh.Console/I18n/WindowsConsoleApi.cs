@@ -55,6 +55,25 @@ namespace ArbSh.Console.I18n
         #endregion
 
         #region Public Interface
+
+        /// <summary>
+        /// يفعّل تفسير تسلسلات VT في خرج الطرفية؛ محرر السطر يرسم بها. لا أثر له خارج ويندوز أو مع خرج موجه.
+        /// </summary>
+        public static void EnableVirtualTerminalOutput()
+        {
+            const uint ENABLE_PROCESSED_OUTPUT = 0x0001;
+            const uint ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004;
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
+            IntPtr output = GetStdHandle(STD_OUTPUT_HANDLE);
+            if (GetConsoleMode(output, out uint mode))
+            {
+                SetConsoleMode(output, mode | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+            }
+        }
         
         /// <summary>
         /// Reads a line of input from the console using Windows Console API.

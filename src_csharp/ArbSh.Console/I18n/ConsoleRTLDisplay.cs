@@ -202,8 +202,39 @@ namespace ArbSh.Console.I18n
             // Then apply BiDi algorithm for proper display ordering
             string visual = BiDiTextProcessor.ProcessOutputForDisplay(shaped);
             
-            return visual;
+            return MoveMarksAfterTheirLetters(visual);
         }
+
+        /// <summary>
+        /// عكس السطر العربي يضع الحركة قبل حرفها، والطرفية تلصق الحركة بالخانة السابقة؛
+        /// فتُعاد كل حركة عربية إلى ما بعد حرفها.
+        /// </summary>
+        public static string MoveMarksAfterTheirLetters(string visual)
+        {
+            var chars = visual.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+            {
+                int end = i;
+                while (end < chars.Length && IsArabicMark(chars[end]))
+                {
+                    end++;
+                }
+
+                if (end > i && end < chars.Length)
+                {
+                    char letter = chars[end];
+                    Array.Copy(chars, i, chars, i + 1, end - i);
+                    chars[i] = letter;
+                }
+
+                i = end;
+            }
+
+            return new string(chars);
+        }
+
+        private static bool IsArabicMark(char c) =>
+            c is (>= '\u0610' and <= '\u061A') or (>= '\u064B' and <= '\u065F') or '\u0670' or (>= '\u06D6' and <= '\u06ED');
 
         /// <summary>
         /// Displays text with right alignment.

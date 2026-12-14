@@ -92,6 +92,10 @@ arbsh --command 'dotnet --version' --events=jsonl
 - `Tab` completes Arabic command names and file or directory paths; several matches are listed.
 - `Shift + Enter`, an open quote or bracket, or a trailing `|` continue the command on a `>>` line; `Ctrl + C` drops it.
 
+### Console Host Line Editing
+- `arbsh --interactive` on a terminal (Windows Terminal, Qalam's panel, Linux terminals) shares the same history, `Tab` completion and `>>` multiline input.
+- `Ctrl + C` at the prompt abandons the line without ending the shell; `Ctrl + D` on an empty line or `اخرج` ends it.
+
 ### Avalonia Terminal Emulator Notes (Phase 5.4)
 - The prompt follows the last output line, as in Windows Terminal, and stays inside the viewport once output overflows.
 - Mouse wheel scrolls output history.
