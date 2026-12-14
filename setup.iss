@@ -47,8 +47,18 @@ WizardImageFileDynamicDark=installer\wizard-sidebar.png
 WizardSmallImageFile=installer\wizard-mark.png
 WizardSmallImageFileDynamicDark=installer\wizard-mark.png
 WizardImageStretch=yes
+; One core by default so a local build leaves the PC usable; CI sets
+; ECO_INSTALLER_THREADS to compress blocks in parallel.
+#define EcoInstallerThreads GetEnv("ECO_INSTALLER_THREADS")
+#if EcoInstallerThreads == ""
 LZMANumBlockThreads=1
 CompressionThreads=1
+#else
+LZMAUseSeparateProcess=yes
+LZMANumBlockThreads={#EcoInstallerThreads}
+LZMABlockSize=32768
+CompressionThreads=2
+#endif
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
