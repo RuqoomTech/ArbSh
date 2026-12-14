@@ -48,7 +48,9 @@ namespace ArbSh.Console.I18n
                 return KeyResult.EndOfInput;
             }
 
-            switch (key.Key)
+            // طرفيات VT ترسل Backspace بايت DEL (0x7f) فقد يصل محرفًا بلا مفتاح معروف.
+            ConsoleKey pressed = key.KeyChar is '\b' or '\u007f' ? ConsoleKey.Backspace : key.Key;
+            switch (pressed)
             {
                 case ConsoleKey.Enter:
                     return KeyResult.Submit;

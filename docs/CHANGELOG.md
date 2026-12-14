@@ -25,7 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Prompt redraw**: Editing a line no longer leaves a stray letter of the
   prompt behind («أأربش»).
 - **Arabic marks on a terminal**: A mark such as tanween stays on its letter
-  after display reordering instead of landing on the cell before it.
+  after display reordering instead of landing on the cell before it, and a
+  mark no longer breaks the join between two letters («يُنفذ»).
+- **Multiline output on a terminal**: Text with several lines is reordered
+  line by line, so its lines no longer print bottom first.
+- **Backspace from VT terminals**: The DEL byte that Qalam's panel and Linux
+  terminals send for Backspace erases instead of being ignored.
 
 ## [0.9.2] - 2026-12-14
 

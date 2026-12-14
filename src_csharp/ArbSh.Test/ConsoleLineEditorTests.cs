@@ -61,6 +61,14 @@ public class ConsoleLineEditorTests
     }
 
     [Fact]
+    public void ADeleteByteFromAVtTerminalErasesLikeBackspace()
+    {
+        ConsoleLineEditor editor = Type("ابت");
+        editor.Apply(new ConsoleKeyInfo('\u007f', 0, shift: false, alt: false, control: false), out _);
+        Assert.Equal("اب", editor.Text);
+    }
+
+    [Fact]
     public void ArrowsMoveTheCaretTheWayTheLineReadsFromTheRight()
     {
         ConsoleLineEditor editor = Type("ابت");
@@ -87,6 +95,22 @@ public class ConsoleLineEditorTests
         (string visual, int start, _) = ConsoleLineEditor.Layout("أ> ", new string('ب', 50), 50, 20);
         Assert.Equal(19, visual.Length);
         Assert.Equal(0, start);
+    }
+
+    [Fact]
+    public void MultilineTextKeepsItsLineOrderOnATerminal()
+    {
+        string[] lines = ConsoleRTLDisplay.ProcessTextForRTLDisplay("سطر أول\r\nوسطر ثان").Split('\n');
+        Assert.Equal(2, lines.Length);
+        Assert.Equal(ConsoleRTLDisplay.ProcessTextForRTLDisplay("سطر أول"), lines[0]);
+        Assert.Equal(ConsoleRTLDisplay.ProcessTextForRTLDisplay("وسطر ثان"), lines[1]);
+    }
+
+    [Fact]
+    public void AMarkDoesNotBreakTheJoinBetweenTwoLetters()
+    {
+        // «يُن»: الياء أولية والنون وسطية رغم الضمة بينهما.
+        Assert.Equal("\uFEF3\u064F\uFEE8", ArbSh.Core.I18n.ArabicShaper.Shape("\u064A\u064F\u0646\u0641").Substring(0, 3));
     }
 
     [Fact]

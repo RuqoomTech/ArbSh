@@ -214,11 +214,11 @@ namespace ArbSh.Core.I18n
 
         private static bool CanConnectToPrevious(string text, int currentIndex)
         {
-            if (currentIndex == 0) return false;
-            char prev = text[currentIndex - 1];
-            
-            // Skip non-spacing marks (Harakat) if we want to support them (simplified: we don't skip yet)
-            // Ideally we'd look back further if prev is a diacritic.
+            // الحركات شفافة في الوصل: يُتخطى ما بين الحرف وجاره منها.
+            int previous = currentIndex - 1;
+            while (previous >= 0 && IsTransparent(text[previous])) previous--;
+            if (previous < 0) return false;
+            char prev = text[previous];
 
             if (Map.TryGetValue(prev, out ArabicChar? info))
             {
@@ -237,12 +237,17 @@ namespace ArbSh.Core.I18n
                 return false;
             }
 
-            if (currentIndex >= text.Length - 1) return false;
-            char next = text[currentIndex + 1];
+            int following = currentIndex + 1;
+            while (following < text.Length && IsTransparent(text[following])) following++;
+            if (following >= text.Length) return false;
+            char next = text[following];
 
             // Does the NEXT char exist in map? (All Arabic letters connect to their beginning/right)
             return Map.ContainsKey(next);
         }
+
+        private static bool IsTransparent(char c) =>
+            System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark;
 
         private static char GetLamAlef(char candidate)
         {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text;
 using ArbSh.Core.I18n;
 
@@ -188,6 +189,12 @@ namespace ArbSh.Console.I18n
             if (string.IsNullOrEmpty(text))
             {
                 return text;
+            }
+
+            // كل سطر فقرة مستقلة؛ لو رُتب النص كله دفعة واحدة لانعكس ترتيب أسطره.
+            if (text.Contains('\n'))
+            {
+                return string.Join('\n', text.Replace("\r\n", "\n").Split('\n').Select(ProcessTextForRTLDisplay));
             }
 
             // IMPORTANT PIPELINE ORDER:
