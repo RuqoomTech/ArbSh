@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or PR makes the older run moot.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     name: ${{ matrix.os }} / .NET 10
@@ -92,6 +97,16 @@ jobs:
         with:
           global-json-file: ArbSh/global.json
 
+      # The built tools only change when a pin above moves.
+      - id: tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            Baa/build-eco
+            Nazm/build-eco
+            Takween/dist
+          key: eco-tools-${{ runner.os }}-e418bc1d153a8bb431371942ce18f2f029b9ec7f-f58faf061278a610720881bde015f6e70bcbd0c7-6ee36fe20330918c82fa3291110dbd1b7b244e61-v1
+
       - name: Add Windows MinGW toolchain
         if: runner.os == 'Windows'
         shell: pwsh
@@ -101,16 +116,19 @@ jobs:
       - name: Build Baa and Nazm
         shell: pwsh
         run: |
-          $generator = if ($IsWindows) { @('-G', 'MinGW Makefiles') } else { @() }
-          cmake -S Baa -B Baa/build-eco @generator -DCMAKE_BUILD_TYPE=Release
-          cmake --build Baa/build-eco --parallel 2
-          cmake -S Nazm -B Nazm/build-eco @generator -DCMAKE_BUILD_TYPE=Release
-          cmake --build Nazm/build-eco --parallel 2
+          if ('${{ steps.tools.outputs.cache-hit }}' -ne 'true') {
+            $generator = if ($IsWindows) { @('-G', 'MinGW Makefiles') } else { @() }
+            cmake -S Baa -B Baa/build-eco @generator -DCMAKE_BUILD_TYPE=Release
+            cmake --build Baa/build-eco --parallel 4
+            cmake -S Nazm -B Nazm/build-eco @generator -DCMAKE_BUILD_TYPE=Release
+            cmake --build Nazm/build-eco --parallel 4
+          }
           # Baa assembles through Nazm's «نظم» launcher found on PATH.
           "$env:GITHUB_WORKSPACE/Baa/build-eco" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "$env:GITHUB_WORKSPACE/Nazm/build-eco" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Build Takween
+        if: steps.tools.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           $suffix = if ($IsWindows) { '.exe' } else { '' }
@@ -130,8 +148,9 @@ jobs:
 
   windows-installer:
     name: windows-latest / standalone installer lifecycle
-    needs: build-and-test
     runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Check out repository
@@ -144,12 +163,22 @@ jobs:
 
       - name: Install Inno Setup
         shell: pwsh
-        run: choco install innosetup --no-progress -y
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
 
-      # The upgrade check needs an older installer; build one from the same source.
-      - name: Build previous-version installer
+      # The upgrade check starts from the newest release older than this version.
+      - name: Download previous-version installer
         shell: pwsh
-        run: ./scripts/build_installer.ps1 -Version 0.8.0
+        run: |
+          $version = [version](([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
+          $previous = gh release list --exclude-drafts --exclude-pre-releases --limit 50 --json tagName --jq '.[].tagName' |
+            ForEach-Object { [version]$_.TrimStart('v') } | Where-Object { $_ -lt $version } |
+            Sort-Object -Descending | Select-Object -First 1
+          if (!$previous) { throw "No release older than $version." }
+          gh release download "v$previous" --pattern "arbsh-setup-$previous-x64.exe*" --dir dist/previous
+          "PREVIOUS_INSTALLER=dist/previous/arbsh-setup-$previous-x64.exe" >> $env:GITHUB_ENV
 
       - name: Build installer
         shell: pwsh
@@ -161,7 +190,7 @@ jobs:
           $version = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           ./scripts/test_installer.ps1 `
             -Installer "dist/installer/arbsh-setup-$version-x64.exe" `
-            -PreviousInstaller "dist/installer/arbsh-setup-0.8.0-x64.exe"
+            -PreviousInstaller $env:PREVIOUS_INSTALLER
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
@@ -171,12 +200,12 @@ jobs:
           path: |
             dist/installer/arbsh-setup-*-x64.exe
             dist/installer/arbsh-setup-*-x64.exe.sha256
-            !dist/installer/arbsh-setup-0.8.0-x64.exe*
 
   linux-packages:
     name: ubuntu-latest / .deb and .tar.gz lifecycle
-    needs: build-and-test
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Check out repository
@@ -192,12 +221,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb xauth
 
-      - name: Build previous-version packages
+      # The upgrade check starts from the newest release older than this version.
+      - name: Download previous-version package
         run: |
-          scripts/build_linux_packages.sh 0.8.0
-          mkdir -p dist/previous
-          mv dist/packages/arbsh_0.8.0-1_amd64.deb* dist/previous/
-          rm dist/packages/arbsh-0.8.0-linux-x64.tar.gz*
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 50 --json tagName --jq '.[].tagName' |
+            sed 's/^v//' | while read -r v; do if dpkg --compare-versions "$v" lt "$version"; then echo "$v"; fi; done |
+            sort -V | tail -n 1)
+          [ -n "$previous" ] || { echo "No release older than $version." >&2; exit 1; }
+          gh release download "v$previous" --pattern "arbsh_${previous}-1_amd64.deb*" --dir dist/previous
+          echo "PREVIOUS_DEB=dist/previous/arbsh_${previous}-1_amd64.deb" >> "$GITHUB_ENV"
 
       - name: Build packages
         run: scripts/build_linux_packages.sh
@@ -205,7 +238,7 @@ jobs:
       - name: Verify install, upgrade, repair, purge, and tarball
         run: |
           scripts/test_linux_packages.sh dist/packages/arbsh_*_amd64.deb \
-            dist/previous/arbsh_0.8.0-1_amd64.deb dist/packages/arbsh-*-linux-x64.tar.gz
+            "$PREVIOUS_DEB" dist/packages/arbsh-*-linux-x64.tar.gz
 
       - name: Upload packages
         uses: actions/upload-artifact@v4
