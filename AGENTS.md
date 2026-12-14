@@ -21,9 +21,9 @@
   Runs Avalonia GUI terminal.
 - `dotnet test src_csharp/ArbSh.Test/ArbSh.Test.csproj`  
   Runs xUnit tests.
-- `.\create-release.ps1 -Version "0.9.1"`  
+- `.\create-release.ps1 -Version "0.9.2"`  
   Produces release zip.
-- `.\create-release.ps1 -Version "0.9.1" -CreateInstaller`  
+- `.\create-release.ps1 -Version "0.9.2" -CreateInstaller`  
   Produces release zip + the standalone Inno Setup installer.
 - `.\scripts\build_installer.ps1` / `scripts/build_linux_packages.sh`  
   Build the Windows installer / Linux packages into `dist/`.

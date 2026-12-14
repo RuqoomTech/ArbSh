@@ -1,6 +1,6 @@
 # ArbSh Development Roadmap
 
-**Current Version:** 0.9.1
+**Current Version:** 0.9.2
 **Status:** Phase 6 In Progress - Live Process Output Implemented
 **Next Step:** Linux CI Receipt and Interactive PTY/ConPTY
 

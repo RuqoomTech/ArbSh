@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-14
+
 ### Added
 - **`رمز-الخروج`**: Prints the exit code of the previous statement, so a
   host such as Qalam's panel, or a user, can read it after `تشغيل` or an
