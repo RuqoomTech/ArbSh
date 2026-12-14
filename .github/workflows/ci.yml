@@ -30,7 +30,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # Skips the ~30 s SDK install when the runner image already has a match.
+      - id: sdk
+        shell: pwsh
+        run: |
+          $want = [version](Get-Content -Raw global.json | ConvertFrom-Json).sdk.version
+          $have = @(dotnet --list-sdks) | Where-Object { $_ -notmatch '^\S+-' } | ForEach-Object { [version]($_ -split ' ')[0] } |
+            Where-Object { $_.Major -eq $want.Major -and $_.Minor -eq $want.Minor -and
+              [math]::Floor($_.Build / 100) -eq [math]::Floor($want.Build / 100) -and $_ -ge $want }
+          "have=$(if ($have) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+
       - name: Install .NET 10 SDK
+        if: steps.sdk.outputs.have != 'true'
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -92,7 +103,18 @@ jobs:
           ref: 6ee36fe20330918c82fa3291110dbd1b7b244e61
           path: Takween
 
+      # Skips the ~30 s SDK install when the runner image already has a match.
+      - id: sdk
+        shell: pwsh
+        run: |
+          $want = [version](Get-Content -Raw ArbSh/global.json | ConvertFrom-Json).sdk.version
+          $have = @(dotnet --list-sdks) | Where-Object { $_ -notmatch '^\S+-' } | ForEach-Object { [version]($_ -split ' ')[0] } |
+            Where-Object { $_.Major -eq $want.Major -and $_.Minor -eq $want.Minor -and
+              [math]::Floor($_.Build / 100) -eq [math]::Floor($want.Build / 100) -and $_ -ge $want }
+          "have=$(if ($have) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+
       - name: Install .NET 10 SDK
+        if: steps.sdk.outputs.have != 'true'
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: ArbSh/global.json
@@ -157,7 +179,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # Skips the ~30 s SDK install when the runner image already has a match.
+      - id: sdk
+        shell: pwsh
+        run: |
+          $want = [version](Get-Content -Raw global.json | ConvertFrom-Json).sdk.version
+          $have = @(dotnet --list-sdks) | Where-Object { $_ -notmatch '^\S+-' } | ForEach-Object { [version]($_ -split ' ')[0] } |
+            Where-Object { $_.Major -eq $want.Major -and $_.Minor -eq $want.Minor -and
+              [math]::Floor($_.Build / 100) -eq [math]::Floor($want.Build / 100) -and $_ -ge $want }
+          "have=$(if ($have) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+
       - name: Install .NET 10 SDK
+        if: steps.sdk.outputs.have != 'true'
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
@@ -212,7 +245,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # Skips the ~30 s SDK install when the runner image already has a match.
+      - id: sdk
+        shell: pwsh
+        run: |
+          $want = [version](Get-Content -Raw global.json | ConvertFrom-Json).sdk.version
+          $have = @(dotnet --list-sdks) | Where-Object { $_ -notmatch '^\S+-' } | ForEach-Object { [version]($_ -split ' ')[0] } |
+            Where-Object { $_.Major -eq $want.Major -and $_.Minor -eq $want.Minor -and
+              [math]::Floor($_.Build / 100) -eq [math]::Floor($want.Build / 100) -and $_ -ge $want }
+          "have=$(if ($have) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
+
       - name: Install .NET 10 SDK
+        if: steps.sdk.outputs.have != 'true'
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
