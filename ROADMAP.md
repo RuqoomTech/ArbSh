@@ -147,8 +147,8 @@ ArbSh aims to be the premier Arabic-first shell environment and the ultimate com
 - [ ] **IDE Integration:** Visual Studio Code extension compatibility for ArbSh scripts.
 - [ ] **Documentation Portal:** Generate an Arabic website documenting the shell features.
 - [x] **Standalone Installer Contract:** Pass install, upgrade, repair, health-check, and uninstall gates independently: an Inno Setup installer on Windows and `.deb`/`.tar.gz` packages on Linux, each driven through install of an older version, upgrade, repair, and clean removal in CI.
-- [x] **Developer Kit Admission:** Baa-Developer-Kit embeds the standalone installer as an optional, unchecked component (`/MERGETASKS="arbsh"`), verified by its clean-runner lifecycle; it becomes a default component after the full Eco E2.2 gate.
-- [ ] **Shared Arabic Corpus:** Publish `eco-arabic-text-corpus-v1` fixtures for Qalam, Pyramid-Engine, and a bounded future PyramidOS subset.
+- [x] **Developer Kit Admission:** Baa-Developer-Kit embeds the standalone installer and, since the full Eco E2.2 gate passed, selects it by default (deselect with `/MERGETASKS="!arbsh"`), verified by its clean-runner lifecycle.
+- [ ] **Shared Arabic Corpus:** Publish `eco-arabic-text-corpus-v1` fixtures for Qalam, Pyramid-Engine, and a bounded future PyramidOS subset. Draft in [`corpus/eco-arabic-text-corpus-v1`](corpus/eco-arabic-text-corpus-v1/README.md) with grapheme, cursor, selection, shaping, bidi, and clipboard cases that ArbSh passes; wrapping and path cases remain before the `1.0.0` freeze.
 
 ## 📊 Current Status Summary
 

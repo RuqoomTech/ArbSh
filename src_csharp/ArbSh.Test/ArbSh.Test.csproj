@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\corpus\eco-arabic-text-corpus-v1\*.json" Link="corpus\eco-arabic-text-corpus-v1\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ArbSh.Console\ArbSh.Console.csproj" />
     <ProjectReference Include="..\ArbSh.Core\ArbSh.Core.csproj" />
     <ProjectReference Include="..\ArbSh.ProcessFixture\ArbSh.ProcessFixture.csproj" />

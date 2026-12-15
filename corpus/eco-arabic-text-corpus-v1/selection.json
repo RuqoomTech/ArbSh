@@ -1,0 +1,12 @@
+{
+  "category": "selection",
+  "cases": [
+    { "id": "selection-previous-cluster", "text": "ك\u064Eت\u064Eب\u064E", "caret": 6, "ops": ["shift+previous"], "expect": { "text": "ك\u064Eت\u064Eب\u064E", "caret": 4, "selection": [4, 6], "selected": "ب\u064E" } },
+    { "id": "selection-to-end", "text": "ملف.md", "caret": 0, "ops": ["shift+end"], "expect": { "text": "ملف.md", "caret": 6, "selection": [0, 6], "selected": "ملف.md" } },
+    { "id": "selection-two-letters", "text": "ls ملف", "caret": 3, "ops": ["shift+next", "shift+next"], "expect": { "text": "ls ملف", "caret": 5, "selection": [3, 5], "selected": "مل" } },
+    { "id": "selection-shrinks-back", "text": "ls ملف", "caret": 3, "ops": ["shift+next", "shift+next", "shift+previous"], "expect": { "text": "ls ملف", "caret": 4, "selection": [3, 4], "selected": "م" } },
+    { "id": "selection-insert-replaces", "text": "قلم", "caret": 0, "ops": ["select-all", "insert:باء"], "expect": { "text": "باء", "caret": 3, "selection": null, "selected": "" } },
+    { "id": "selection-backspace-deletes", "text": "قلم باء", "caret": 4, "ops": ["shift+end", "backspace"], "expect": { "text": "قلم ", "caret": 4, "selection": null, "selected": "" } },
+    { "id": "selection-plain-move-clears", "text": "قلم", "caret": 0, "ops": ["shift+next", "next"], "expect": { "text": "قلم", "caret": 2, "selection": null, "selected": "" } }
+  ]
+}

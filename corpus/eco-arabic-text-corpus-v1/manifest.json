@@ -1,0 +1,16 @@
+{
+  "id": "eco-arabic-text-corpus-v1",
+  "version": "1.0.0-draft.1",
+  "owner": "arbsh",
+  "reference_implementation": "ArbSh (src_csharp/ArbSh.Test/ArabicTextCorpusTests.cs)",
+  "offsets": "unicode-code-points",
+  "categories": {
+    "grapheme": "grapheme.json",
+    "cursor": "cursor.json",
+    "selection": "selection.json",
+    "shaping": "shaping.json",
+    "bidi": "bidi.json",
+    "clipboard": "clipboard.json"
+  },
+  "pending_categories": ["wrapping", "path"]
+}

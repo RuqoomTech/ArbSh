@@ -1,0 +1,17 @@
+{
+  "category": "bidi",
+  "note": "visual is unshaped display order, left to right, with brackets mirrored at odd levels; direction auto means first strong character (UAX #9 P2/P3).",
+  "cases": [
+    { "id": "bidi-arabic-word", "text": "مرحبا", "direction": "auto", "visual": "ابحرم" },
+    { "id": "bidi-ltr-paragraph", "text": "ls ملف", "direction": "auto", "visual": "ls فلم" },
+    { "id": "bidi-file-extension", "text": "ملف.md", "direction": "auto", "visual": "md.فلم" },
+    { "id": "bidi-brackets-mirror", "text": "(ملف)", "direction": "auto", "visual": "(فلم)" },
+    { "id": "bidi-european-number", "text": "عدد 123", "direction": "auto", "visual": "123 ددع" },
+    { "id": "bidi-arabic-indic-number", "text": "عدد ١٢٣", "direction": "auto", "visual": "١٢٣ ددع" },
+    { "id": "bidi-version-and-latin", "text": "قلم 3.7 IDE", "direction": "auto", "visual": "IDE 3.7 ملق" },
+    { "id": "bidi-latin-and-number-in-brackets", "text": "كتب (abc 12)", "direction": "auto", "visual": "(abc 12) بتك" },
+    { "id": "bidi-forced-ltr", "text": "ملف", "direction": "ltr", "visual": "فلم" },
+    { "id": "bidi-forced-rtl-latin", "text": "ls -la", "direction": "rtl", "visual": "ls -la" },
+    { "id": "bidi-number-then-latin", "text": "ملف 12 abc", "direction": "auto", "visual": "abc 12 فلم" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "category": "cursor",
+  "cases": [
+    { "id": "cursor-previous-skips-mark", "text": "ك\u064Eت\u064Eب\u064E", "caret": 6, "ops": ["previous"], "expect": { "text": "ك\u064Eت\u064Eب\u064E", "caret": 4 } },
+    { "id": "cursor-next-skips-mark", "text": "ك\u064Eت\u064Eب\u064E", "caret": 0, "ops": ["next", "next"], "expect": { "text": "ك\u064Eت\u064Eب\u064E", "caret": 4 } },
+    { "id": "cursor-inside-cluster-previous", "text": "ك\u064Eت\u064Eب\u064E", "caret": 5, "ops": ["previous"], "expect": { "text": "ك\u064Eت\u064Eب\u064E", "caret": 4 } },
+    { "id": "cursor-backspace-removes-cluster", "text": "ك\u064Eت\u064Eب\u064E", "caret": 6, "ops": ["backspace"], "expect": { "text": "ك\u064Eت\u064E", "caret": 4 } },
+    { "id": "cursor-delete-lam-of-lam-alef", "text": "لا", "caret": 0, "ops": ["delete"], "expect": { "text": "ا", "caret": 0 } },
+    { "id": "cursor-insert-in-word", "text": "كتب", "caret": 1, "ops": ["insert:ا"], "expect": { "text": "كاتب", "caret": 2 } },
+    { "id": "cursor-home-end", "text": "قلم باء", "caret": 3, "ops": ["home", "next", "end", "previous"], "expect": { "text": "قلم باء", "caret": 6 } },
+    { "id": "cursor-mixed-command", "text": "ls ملف", "caret": 6, "ops": ["previous", "previous", "previous"], "expect": { "text": "ls ملف", "caret": 3 } },
+    { "id": "cursor-bounds-clamp", "text": "باء", "caret": 0, "ops": ["previous", "backspace", "end", "next", "delete"], "expect": { "text": "باء", "caret": 3 } }
+  ]
+}

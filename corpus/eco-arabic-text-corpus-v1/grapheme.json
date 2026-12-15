@@ -1,0 +1,15 @@
+{
+  "category": "grapheme",
+  "cases": [
+    { "id": "grapheme-plain-word", "text": "كتب", "clusters": ["ك", "ت", "ب"] },
+    { "id": "grapheme-harakat", "text": "ك\u064Eت\u064Eب\u064E", "clusters": ["ك\u064E", "ت\u064E", "ب\u064E"] },
+    { "id": "grapheme-shadda-and-fatha", "text": "مد\u0651\u064Eة", "clusters": ["م", "د\u0651\u064E", "ة"] },
+    { "id": "grapheme-lam-alef-is-two", "text": "لا", "clusters": ["ل", "ا"] },
+    { "id": "grapheme-superscript-alef", "text": "ه\u0670ذا", "clusters": ["ه\u0670", "ذ", "ا"] },
+    { "id": "grapheme-hamza-above-mark", "text": "ا\u0654", "clusters": ["ا\u0654"] },
+    { "id": "grapheme-tatweel-stands-alone", "text": "عـر", "clusters": ["ع", "ـ", "ر"] },
+    { "id": "grapheme-zwj-extends-previous", "text": "ل\u200Dا", "clusters": ["ل\u200D", "ا"] },
+    { "id": "grapheme-arabic-indic-digits", "text": "١٢٣", "clusters": ["١", "٢", "٣"] },
+    { "id": "grapheme-mixed-command", "text": "ls ملف", "clusters": ["l", "s", " ", "م", "ل", "ف"] }
+  ]
+}

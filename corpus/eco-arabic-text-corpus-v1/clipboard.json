@@ -1,0 +1,13 @@
+{
+  "category": "clipboard",
+  "note": "row is the terminal row ArbSh writes for logical (shaped, display order, marks after their letter). Copying the whole row must give logical.",
+  "cases": [
+    { "id": "clipboard-arabic-words", "logical": "مرحبا بالعالم", "row": "\uFEE2\uFEDF\uFE8E\uFECC\uFEDF\uFE8E\uFE91 \uFE8E\uFE92\uFEA3\uFEAE\uFEE3" },
+    { "id": "clipboard-no-arabic", "logical": "ls -la", "row": "ls -la" },
+    { "id": "clipboard-lam-alef-and-numbers", "logical": "لا 12 34", "row": "34 12 \uFEFB" },
+    { "id": "clipboard-file-extension", "logical": "ملف.md", "row": "md.\uFED2\uFEE0\uFEE3" },
+    { "id": "clipboard-marks-follow-letters", "logical": "كتب\u064E", "row": "\uFE90\u064E\uFE98\uFEDB" },
+    { "id": "clipboard-latin-and-number-in-brackets", "logical": "كتب\u064E (abc 12)", "row": "(abc 12) \uFE90\u064E\uFE98\uFEDB" },
+    { "id": "clipboard-number-then-latin", "logical": "ملف 12 abc", "row": "abc 12 \uFED2\uFEE0\uFEE3" }
+  ]
+}

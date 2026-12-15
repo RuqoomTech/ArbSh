@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Shared Arabic text corpus (draft)**: `corpus/eco-arabic-text-corpus-v1`
+  holds logical Arabic text with the expected grapheme clusters, cursor and
+  selection edits, shaping, bidi order, and the terminal row ArbSh writes, so
+  Qalam, Pyramid-Engine, and PyramidOS can test their own implementations
+  against the same data. ArbSh is the owner and passes every case
+  (`ArabicTextCorpusTests`). Wrapping and path cases come before `1.0.0`.
+
 ## [0.9.3] - 2026-12-15
 
 ### Added

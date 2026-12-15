@@ -1,0 +1,13 @@
+{
+  "category": "shaping",
+  "cases": [
+    { "id": "shaping-three-joined", "text": "كتب", "shaped": "\uFEDB\uFE98\uFE90" },
+    { "id": "shaping-marks-are-transparent", "text": "ك\u064Eت\u064Eب\u064E", "shaped": "\uFEDB\u064E\uFE98\u064E\uFE90\u064E" },
+    { "id": "shaping-lam-alef-isolated", "text": "لا", "shaped": "\uFEFB" },
+    { "id": "shaping-lam-alef-final", "text": "سلام", "shaped": "\uFEB3\uFEFC\uFEE1" },
+    { "id": "shaping-right-joining-only", "text": "دار", "shaped": "\uFEA9\uFE8D\uFEAD" },
+    { "id": "shaping-ta-marbuta-final", "text": "مدرسة", "shaped": "\uFEE3\uFEAA\uFEAD\uFEB3\uFE94" },
+    { "id": "shaping-latin-suffix-untouched", "text": "ملف.md", "shaped": "\uFEE3\uFEE0\uFED2.md" },
+    { "id": "shaping-digits-untouched", "text": "١٢٣ 45", "shaped": "١٢٣ 45" }
+  ]
+}
