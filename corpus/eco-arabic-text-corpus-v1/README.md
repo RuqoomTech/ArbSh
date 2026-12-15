@@ -62,6 +62,6 @@
 | المستهلك | الحالة |
 |---|---|
 | أربش | المرجع؛ يمر بكل الحالات |
-| قلم | `clipboard` كلها في لوحة الطرفية (`test_terminal_view`، قلم `f37a2aa`)؛ مخطط: `grapheme` و`cursor` و`selection` في المحرر |
+| قلم | `clipboard` كلها في لوحة الطرفية (`test_terminal_view`، قلم `f37a2aa`). في المحرر (`test_arabic_editing`، قلم `df3263a`): `grapheme` كلها، و`cursor` و`selection` إلا حالتين يخالف فيهما قلم عن قصد: `cursor-backspace-removes-cluster` (الحذف للخلف يزيل حركة واحدة ليصحح الحركة الخاطئة وحدها) و`selection-plain-move-clears` (السهم يطوي التحديد إلى طرفه كمحررات الواجهات) |
 | Pyramid-Engine | مخطط: `shaping` و`bidi` |
 | PyramidOS | جزء محدود للطرفية بعد فتح مرحلة الطرفية العربية |
