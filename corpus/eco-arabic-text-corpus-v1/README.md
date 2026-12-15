@@ -63,5 +63,5 @@
 |---|---|
 | أربش | المرجع؛ يمر بكل الحالات |
 | قلم | `clipboard` كلها في لوحة الطرفية (`test_terminal_view`، قلم `f37a2aa`). في المحرر (`test_arabic_editing`، قلم `df3263a`): `grapheme` كلها، و`cursor` و`selection` إلا حالتين يخالف فيهما قلم عن قصد: `cursor-backspace-removes-cluster` (الحذف للخلف يزيل حركة واحدة ليصحح الحركة الخاطئة وحدها) و`selection-plain-move-clears` (السهم يطوي التحديد إلى طرفه كمحررات الواجهات) |
-| Pyramid-Engine | مخطط: `shaping` و`bidi` |
+| Pyramid-Engine | `Text.ArabicCorpus` (Pyramid-Engine `d927e97`): `grapheme` و`cursor` و`selection` و`shaping` و`bidi` إلا خمس حالات خارج الجزء المحدود الذي تملكه: لا إدغام للام ألف (`shaping-lam-alef-isolated` و`shaping-lam-alef-final`)، والأرقام تُرتب كحروف من اليسار إلى اليمين (`bidi-version-and-latin` و`bidi-number-then-latin`)، والمؤشر لا يقف داخل عنقود فيقفز إلى أوله قبل الحركة (`cursor-inside-cluster-previous`). `wrapping` و`clipboard` و`path` تقيس خانات الطرفية فلا تنطبق على تخطيط البكسل |
 | PyramidOS | جزء محدود للطرفية بعد فتح مرحلة الطرفية العربية |
