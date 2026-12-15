@@ -12,7 +12,7 @@ ArbSh aims to be the premier Arabic-first shell environment and the ultimate com
 
 - **Provides Native Arabic Support:** Commands and parameters in Arabic script, rendered perfectly.
 - **Hosts the Baa Compiler:** Serves as the official environment to correctly execute and display the Arabic output of the Baa language compiler.
-- **Guarantees Unicode BiDi Compliance:** Full UAX #9 bidirectional text algorithm implementation.
+- **Works Toward Unicode BiDi Conformance:** A UAX #9 implementation whose `BidiTest.txt` results are measured and stated, not assumed.
 - **Features an Object Pipeline:** PowerShell-inspired object-based command pipeline.
 - **Is Cross-Platform:** Avalonia UI / .NET-based compatibility (Windows, macOS, Linux).
 
@@ -51,8 +51,8 @@ ArbSh aims to be the premier Arabic-first shell environment and the ultimate com
 - [✅] UTF-8 encoding resolution for Arabic text
 - [✅] Arabic command name support via `[ArabicName]` attributes
 
-### ✅ Phase 4: BiDi Algorithm UAX #9 Compliance & Advanced Execution (Completed)
-**Full Unicode BiDi Algorithm Implementation & Advanced Shell Features**
+### ✅ Phase 4: BiDi Algorithm UAX #9 Rules & Advanced Execution (Completed)
+**UAX #9 Rule Implementation & Advanced Shell Features** (not yet conformant; see the README's Unicode text limits)
 
 - [✅] **P Rules:** Paragraph embedding level determination (P2-P3)
 - [✅] **X Rules:** Complete explicit formatting code handling (X1-X10)
@@ -62,7 +62,7 @@ ArbSh aims to be the premier Arabic-first shell environment and the ultimate com
 - [✅] **L Rules:** Complete level-based reordering implementation (L1-L4)
 - [✅] **Subexpression Execution:** `$(...)` command substitution
 - [✅] **Type Literal Utilization:** `[TypeName]` type casting
-- [✅] **Testing:** 70+ Unicode BidiTest.txt compliance tests passing
+- [✅] **Testing:** Unicode BidiTest.txt runs in full; resolved levels match 70.9% of its 490,846 cases
 
 ### ✅ Phase 5: The Custom GUI Terminal (COMPLETED)
 **Abandoning legacy console limitations to build a standalone, hardware-accelerated GUI terminal using Avalonia UI.**
@@ -211,5 +211,5 @@ is now complete.
 
 - **Cultural Authenticity:** Built by Arabic developers for Arabic developers.
 - **The Perfect Host for Baa:** Acting as the definitive visual and interactive environment for the Baa programming language.
-- **Technical Excellence:** Modern C# architecture with strict Unicode UAX #9 compliance.
+- **Technical Excellence:** Modern C# architecture with measured, honestly stated Unicode UAX #9 behavior.
 - **Innovation:** Bypassing 40-year-old legacy console constraints to pioneer true Arabic-native command-line computing via a modern UI framework.

@@ -25,7 +25,7 @@ uses the same core and process behavior.
 
 ### Arabic-First Design
 - **Native Arabic Commands:** Execute commands using Arabic script (`الأوامر`, `مساعدة`, `اطبع`, `انتقل`, `اعرض`, `المسار`, `اخرج`)
-- **Full BiDi Support:** Complete Unicode BiDi Algorithm (UAX #9) implementation
+- **BiDi Support:** A UAX #9 implementation of the P, X, W, N, I, and L rules; not yet conformant (see [Unicode text limits](#unicode-text-limits))
 - **RTL Text Handling:** Proper Right-to-Left text rendering and processing
 - **Arabic Parameter Names:** Support for Arabic-first parameters (e.g., `-الأمر`, `-كامل`, `-النص`)
 
@@ -63,10 +63,10 @@ uses the same core and process behavior.
 ### ✅ Phase 5 Complete: Custom GUI Terminal Baseline
 
 **Completed Features:**
-- **Complete BiDi Algorithm Implementation:** All rule sets (P, X, W, N, I, L) fully implemented
+- **BiDi Algorithm:** All rule sets (P, X, W, N, I, L) implemented; not yet conformant
 - **Subexpression Execution:** PowerShell-style `$(...)` command substitution **WORKING**
 - **Type Literal Utilization:** `[TypeName]` type casting functionality **WORKING**
-- **70+ BiDi Tests Passing:** Comprehensive Unicode BidiTest.txt compliance
+- **BidiTest.txt Tracked:** resolved levels match 347,849 of 490,846 Unicode BidiTest.txt cases (70.9%), with a regression floor
 - **Arabic Command Surface:** Runtime command discovery and invocation are Arabic-only for user-facing cmdlets
 - **File Management Commands:** Added Arabic-first directory navigation/listing commands with session-scoped working directory
 - **Windows Context Menu Installer Flow:** Added installer packaging scripts that register "Open in ArbSh" Explorer entries
@@ -89,7 +89,7 @@ uses the same core and process behavior.
 **Arabic Language Integration:**
 - Arabic command names via `[ArabicName]` attributes
 - Arabic parameter names (e.g., `-الأمر`, `-كامل`, `-النص`)
-- Full Unicode text processing and BiDi algorithm compliance
+- Unicode text processing and a bounded BiDi implementation
 
 **Available Commands:**
 - `الأوامر` — يعرض جميع أوامر أربش العربية ووصف كل أمر.
@@ -106,9 +106,9 @@ uses the same core and process behavior.
 `مساعدة اعرض` لشرح أمر بعينه. لا تعرض الواجهة أسماء تنفيذ إنجليزية بديلة.
 
 **BiDi Algorithm Implementation:**
-- Complete UAX #9 compliance with all rule sets (P, X, W, N, I, L)
+- All UAX #9 rule sets (P, X, W, N, I, L) implemented; not yet conformant
 - ICU4N library integration for accurate Unicode character properties
-- 70+ BidiTest.txt compliance tests passing
+- Resolved levels match 70.9% of Unicode's BidiTest.txt cases
 - Real-time BiDi processing for mixed Arabic/English content
 
 ## 🎯 Next Step: Interactive Process Hosting
@@ -227,11 +227,36 @@ ArbSh is designed specifically for Arabic developers and users, not as a bilingu
 
 - **Native Arabic Commands:** Primary interface in Arabic script
 - **Cultural Localization:** Arabic developer workflow optimization
-- **Unicode Compliance:** Full BiDi algorithm implementation
+- **Unicode Care:** A tested BiDi implementation with its limits stated
 - **Community Focus:** Built by and for the Arabic developer community
 
 ## 📋 Current Limitations
 
+### Unicode text limits
+
+ArbSh passes every case of the shared
+[`eco-arabic-text-corpus-v1`](corpus/eco-arabic-text-corpus-v1/README.md), but
+that corpus covers a bounded set of Arabic behavior. ArbSh is not a full
+Unicode or OpenType implementation:
+
+- **BiDi:** ArbSh's own UAX #9 code orders console output and paths. Against
+  Unicode 16.0's `BidiTest.txt`, its resolved levels match 347,849 of 490,846
+  cases (70.9%); the test harness's reorder check is simplified, so the
+  combined level-and-order pass rate it reports (6.4%) understates ordering.
+  `BidiTest_FullConformanceTest_ReportResults` prints both and fails if levels
+  regress. `BidiCharacterTest.txt` is not run.
+- **Console shaping:** the console path maps the 36 basic Arabic letters
+  (U+0621–U+064A) and the lam-alef ligature to presentation forms. It has no
+  OpenType shaping, no mark positioning, and no forms for Persian, Urdu, or
+  other extended Arabic-script letters, which pass through unshaped.
+- **GUI terminal:** `ArbSh.Terminal` hands shaping and visual BiDi to Avalonia
+  (Skia and HarfBuzz), so its glyphs follow the font's OpenType tables; ArbSh
+  does not test that path against `BidiTest.txt`.
+- **Cells:** wrapping counts one cell per code point except combining marks;
+  East Asian wide characters and emoji are not measured as two cells.
+- **Graphemes:** cursor and selection use .NET's extended grapheme clusters.
+
+**Current Focus (Phase 6):**
 **Current Focus (Phase 6):**
 - Linux process-group CI and interactive PTY/ConPTY hosting
 - Baa compiler integration workflow
@@ -248,7 +273,7 @@ ArbSh is designed specifically for Arabic developers and users, not as a bilingu
 ArbSh aims to be the premier command-line shell for Arabic developers, providing:
 - Seamless Arabic language integration
 - Modern object-oriented pipeline architecture
-- Full Unicode and BiDi compliance
+- Unicode and BiDi conformance
 - Cross-platform compatibility
 - Extensible cmdlet framework
 

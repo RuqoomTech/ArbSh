@@ -211,6 +211,7 @@ namespace ArbSh.Test
             int passedTests = 0;
             int failedTests = 0;
             int errorTests = 0;
+            int levelsPassed = 0;
             
             foreach (var testCase in testCases)
             {
@@ -220,6 +221,11 @@ namespace ArbSh.Test
                     if (passed)
                     {
                         passedTests++;
+                        levelsPassed++;
+                    }
+                    else if (_framework.RunTestCase(testCase, checkReorder: false))
+                    {
+                        levelsPassed++;
                     }
                     else
                     {
@@ -239,11 +245,15 @@ namespace ArbSh.Test
             _output.WriteLine($"Passed: {passedTests} ({(double)passedTests / testCases.Count * 100:F1}%)");
             _output.WriteLine($"Failed: {failedTests} ({(double)failedTests / testCases.Count * 100:F1}%)");
             _output.WriteLine($"Errors: {errorTests} ({(double)errorTests / testCases.Count * 100:F1}%)");
+            _output.WriteLine($"Levels only: {levelsPassed} ({(double)levelsPassed / testCases.Count * 100:F1}%)");
             
             // For now, we don't assert full conformance since we're building up the implementation
             // But we should have at least basic functionality working
             Assert.True(passedTests > 0, "At least some tests should pass");
             Assert.True(errorTests < testCases.Count / 2, "Less than half the tests should error out");
+            // ArbSh is not UAX #9 conformant yet; this floor keeps the documented level
+            // agreement from regressing. Raise it when the algorithm improves.
+            Assert.True(levelsPassed >= 347849, $"Resolved levels regressed: {levelsPassed} < 347849 BidiTest.txt cases");
         }
 
         /// <summary>

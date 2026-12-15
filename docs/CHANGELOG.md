@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Stated Unicode text limits**: the README now says what ArbSh does not
+  support. Its UAX #9 code is not conformant: resolved levels match 347,849 of
+  490,846 `BidiTest.txt` cases (70.9%). The console shaper covers the 36 basic
+  Arabic letters and lam-alef only. The conformance report prints the
+  levels-only count and fails if it drops below that figure. Earlier claims of
+  "complete UAX #9 compliance" are withdrawn.
 - **Shared Arabic text corpus `1.0.0`**: `corpus/eco-arabic-text-corpus-v1`
   holds logical Arabic text with the expected grapheme clusters, cursor and
   selection edits, shaping, bidi order, the terminal row ArbSh writes, line

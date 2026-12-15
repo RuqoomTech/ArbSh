@@ -209,7 +209,7 @@ namespace ArbSh.Test
         /// <summary>
         /// Runs a single BidiTest case and returns success/failure
         /// </summary>
-        public bool RunTestCase(BidiTestCase testCase)
+        public bool RunTestCase(BidiTestCase testCase, bool checkReorder = true)
         {
             try
             {
@@ -241,7 +241,7 @@ namespace ArbSh.Test
                     }
 
                     // Verify reordering (if expected reorder is provided)
-                    if (testCase.ExpectedReorder.Count > 0)
+                    if (checkReorder && testCase.ExpectedReorder.Count > 0)
                     {
                         var actualReorder = GetVisualOrder(levels);
                         if (!VerifyReorder(actualReorder, testCase.ExpectedReorder))
