@@ -15,8 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   multiline input (an open quote or bracket, or a trailing `|`, continues on a
   `>>` line). `Ctrl + C` at the prompt abandons the line, and on a terminal
   it no longer ends an idle shell; `اخرج` or `Ctrl + D` on an empty line
-  does. The line is drawn with VT
-  sequences and redrawn when the terminal is resized.
+  does. The line is drawn with VT sequences and redrawn when the terminal is
+  resized.
+- **`arbsh-host-v1` complete**: Gate item 3 passes in Qalam's panel on Windows
+  and Linux (Qalam `6714cfc`, CI run 49424373652), so every acceptance gate
+  item now passes on both platforms.
 
 ### Fixed
 - **Relaunching into Windows Terminal**: A host that sets `TERM` (other than
