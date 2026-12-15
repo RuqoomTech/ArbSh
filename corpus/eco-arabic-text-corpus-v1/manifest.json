@@ -1,6 +1,6 @@
 {
   "id": "eco-arabic-text-corpus-v1",
-  "version": "1.0.0-draft.1",
+  "version": "1.0.0-draft.2",
   "owner": "arbsh",
   "reference_implementation": "ArbSh (src_csharp/ArbSh.Test/ArabicTextCorpusTests.cs)",
   "offsets": "unicode-code-points",

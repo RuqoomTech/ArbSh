@@ -167,6 +167,17 @@ public class ArabicTextCorpusTests
     {
         // ArbSh copies from its logical model; the row pins what it writes, so a host holding only rows can check its copy.
         JsonElement c = Case("clipboard", id);
-        Assert.Equal(Text(c, "row"), ConsoleRTLDisplay.ProcessTextForRTLDisplay(Text(c, "logical")));
+        string row = Text(c, "row");
+        Assert.Equal(row, ConsoleRTLDisplay.ProcessTextForRTLDisplay(Text(c, "logical")));
+
+        // A row-only host may copy any equivalent, so each must be a text ArbSh really writes as this row.
+        if (c.TryGetProperty("equivalent", out JsonElement equivalents))
+        {
+            foreach (JsonElement equivalent in equivalents.EnumerateArray())
+            {
+                Assert.NotEqual(Text(c, "logical"), equivalent.GetString());
+                Assert.Equal(row, ConsoleRTLDisplay.ProcessTextForRTLDisplay(equivalent.GetString()!));
+            }
+        }
     }
 }
