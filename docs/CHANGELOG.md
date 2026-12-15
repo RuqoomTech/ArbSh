@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-15
+
 ### Added
 - **Console line editor**: `arbsh --interactive` on a terminal (Windows
   Terminal, Qalam's panel, Linux terminals) now has what ArbSh.Terminal has:
