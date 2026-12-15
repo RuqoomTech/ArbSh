@@ -57,7 +57,7 @@ public sealed class ConsoleExecutionSink : IExecutionSink
         try
         {
             string displayText = !System.Console.IsOutputRedirected && BiDiTextProcessor.ContainsArabicText(message)
-                ? ConsoleRTLDisplay.ProcessTextForRTLDisplay(message)
+                ? ConsoleRTLDisplay.ProcessTextForConsole(message)
                 : message;
 
             System.Console.WriteLine(displayText);

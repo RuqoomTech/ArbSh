@@ -166,8 +166,7 @@ namespace ArbSh.Console.I18n
                 return;
             }
 
-            // Process text for display (BiDi + shaping)
-            string processedText = ProcessTextForRTLDisplay(text);
+            string processedText = ProcessTextForConsole(text);
             
             if (rightAlign && BiDiTextProcessor.ContainsArabicText(text))
             {
@@ -211,6 +210,125 @@ namespace ArbSh.Console.I18n
             
             return MoveMarksAfterTheirLetters(visual);
         }
+
+        /// <summary>
+        /// يجهز سطر إخراج لهذه الطرفية: المسار الكامل يُعرض مقطعًا مقطعًا، وغيره يُلف منطقيًا على عرض النافذة
+        /// مع ترك العمود الأخير فارغًا، ثم يُشكَّل ويُرتب.
+        /// </summary>
+        public static string ProcessTextForConsole(string text)
+        {
+            // shortcut: only a whole line that is a fully qualified path (المسار, cd) is drawn as a path; a path inside a message is drawn as text.
+            if (!text.Contains('\n') && System.IO.Path.IsPathFullyQualified(text))
+            {
+                return ProcessPathForRTLDisplay(text);
+            }
+
+            return string.Join('\n', WrapForRTLDisplay(text, Math.Max(1, ConsoleWidth - 1)));
+        }
+
+        /// <summary>
+        /// يعرض المسار مقطعًا مقطعًا: يُشكَّل كل مقطع ويُرتب وحده باتجاه المسار كله، وتبقى المقاطع بترتيبها،
+        /// من اليسار في مسار أول حروفه القوية لاتيني ومن اليمين في مسار أولها عربي. ترتيب المسار نصًا واحدًا
+        /// يبدل المقاطع العربية المتجاورة، فيظهر <c>C:\\مشاريع\\تقرير</c> كأن تقرير قبل مشاريع.
+        /// </summary>
+        public static string ProcessPathForRTLDisplay(string path)
+        {
+            if (!BiDiTextProcessor.ContainsArabicText(path))
+            {
+                return path;
+            }
+
+            int level = BidiAlgorithm.DetermineParagraphLevel(path, -1);
+            var parts = System.Text.RegularExpressions.Regex.Split(path, @"([\\/])")
+                .Select(part => part is "" or "/" or "\\" ? part : MoveMarksAfterTheirLetters(BidiAlgorithm.ProcessString(ShapeArabicText(part), level)));
+            return string.Concat(level == 1 ? parts.Reverse() : parts);
+        }
+
+        /// <summary>
+        /// يقسم النص المنطقي إلى أسطر لا يتجاوز سطرها المرئي <paramref name="columns"/> خانة، بالترتيب المنطقي.
+        /// يُكسر عند الفراغات (وتسقط فراغات موضع الكسر)، والكلمة الأطول من السطر تُكسر بين عناقيدها.
+        /// </summary>
+        public static IReadOnlyList<string> WrapLogicalLines(string text, int columns)
+        {
+            var lines = new List<string>();
+            int start = 0;
+            while (start < text.Length)
+            {
+                string rest = text[start..];
+                if (Cells(rest) <= columns)
+                {
+                    lines.Add(rest);
+                    break;
+                }
+
+                int cut = -1;
+                for (int i = rest.IndexOf(' '); i >= 0; i = rest.IndexOf(' ', i + 1))
+                {
+                    string head = rest[..i].TrimEnd(' ');
+                    if (head.Length == 0)
+                    {
+                        continue;
+                    }
+
+                    if (Cells(head) > columns)
+                    {
+                        break;
+                    }
+
+                    cut = i;
+                }
+
+                if (cut < 0)
+                {
+                    int[] clusters = System.Globalization.StringInfo.ParseCombiningCharacters(rest);
+                    cut = clusters.Length > 1 ? clusters[1] : rest.Length;
+                    foreach (int boundary in clusters.Skip(2).Append(rest.Length))
+                    {
+                        if (Cells(rest[..boundary]) > columns)
+                        {
+                            break;
+                        }
+
+                        cut = boundary;
+                    }
+                }
+
+                lines.Add(rest[..cut].TrimEnd(' '));
+                start += cut;
+                while (start < text.Length && text[start] == ' ')
+                {
+                    start++;
+                }
+            }
+
+            return lines;
+        }
+
+        /// <summary>
+        /// يلف النص أسطرًا منطقية أولًا ثم يرتب كل سطر وحده باتجاه فقرته كلها؛ لو رُتب ثم لُف لبدأ السطر الأول بآخر النص.
+        /// </summary>
+        public static IReadOnlyList<string> WrapForRTLDisplay(string text, int columns)
+        {
+            var rows = new List<string>();
+            foreach (string paragraph in text.Replace("\r\n", "\n").Split('\n'))
+            {
+                IReadOnlyList<string> lines = WrapLogicalLines(paragraph, columns);
+                if (lines.Count == 0 || !BiDiTextProcessor.ContainsArabicText(paragraph))
+                {
+                    rows.AddRange(lines.Count == 0 ? [string.Empty] : lines);
+                    continue;
+                }
+
+                int level = BidiAlgorithm.DetermineParagraphLevel(paragraph, -1);
+                rows.AddRange(lines.Select(line => MoveMarksAfterTheirLetters(BidiAlgorithm.ProcessString(ShapeArabicText(line), level))));
+            }
+
+            return rows;
+        }
+
+        // shortcut: one cell per code point except combining marks, so wide (CJK, emoji) characters count as one; use East Asian Width if such output appears.
+        private static int Cells(string logical) =>
+            ShapeArabicText(logical).EnumerateRunes().Count(r => Rune.GetUnicodeCategory(r) is not (System.Globalization.UnicodeCategory.NonSpacingMark or System.Globalization.UnicodeCategory.EnclosingMark));
 
         /// <summary>
         /// عكس السطر العربي يضع الحركة قبل حرفها، والطرفية تلصق الحركة بالخانة السابقة؛

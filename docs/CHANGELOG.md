@@ -8,12 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Shared Arabic text corpus (draft)**: `corpus/eco-arabic-text-corpus-v1`
+- **Shared Arabic text corpus `1.0.0`**: `corpus/eco-arabic-text-corpus-v1`
   holds logical Arabic text with the expected grapheme clusters, cursor and
-  selection edits, shaping, bidi order, and the terminal row ArbSh writes, so
-  Qalam, Pyramid-Engine, and PyramidOS can test their own implementations
-  against the same data. ArbSh is the owner and passes every case
-  (`ArabicTextCorpusTests`). Wrapping and path cases come before `1.0.0`.
+  selection edits, shaping, bidi order, the terminal row ArbSh writes, line
+  wrapping, and path display, so Qalam, Pyramid-Engine, and PyramidOS can test
+  their own implementations against the same data. ArbSh is the owner and
+  passes every case (`ArabicTextCorpusTests`). The corpus is frozen: new cases
+  come as `1.1.0`, a changed rule needs a `v2` corpus.
+
+### Fixed
+- **Long Arabic output lines start with their beginning**: the console host
+  wraps output in logical order before reordering, so the first row holds the
+  start of the text instead of the terminal wrapping the reordered row from its
+  end. Each row keeps the direction of its whole paragraph.
+- **Arabic path segments keep their order**: a line that is a fully qualified
+  path (`المسار`) is drawn segment by segment, so `C:\مشاريع\تقرير` no longer
+  shows `تقرير` before `مشاريع`.
 
 ## [0.9.3] - 2026-12-15
 

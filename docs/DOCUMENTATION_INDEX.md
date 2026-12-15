@@ -15,7 +15,7 @@ This index provides comprehensive access to all ArbSh project documentation, org
 | [PROJECT_ORGANIZATION.md](PROJECT_ORGANIZATION.md) | Project structure, architecture, implementation status | ✅ Current | Developers |
 | [USAGE_EXAMPLES.md](USAGE_EXAMPLES.md) | Comprehensive feature guide with working examples | ✅ Current | Users, Developers |
 | [CHANGELOG.md](CHANGELOG.md) | Version history and technical implementation details | ✅ Current | All Users |
-| [eco-arabic-text-corpus-v1](../corpus/eco-arabic-text-corpus-v1/README.md) | Shared Arabic text corpus: format, rules, and consumers | 🧪 Draft | Integrators |
+| [eco-arabic-text-corpus-v1](../corpus/eco-arabic-text-corpus-v1/README.md) | Shared Arabic text corpus: format, rules, and consumers | ✅ 1.0.0 | Integrators |
 | [ARBSH_HOST_V1.md](ARBSH_HOST_V1.md) | Planned Eco host, process, PTY/ConPTY, and Qalam integration contract | 🧭 Planned | Integrators |
 
 ## 🔬 Technical Implementation Documentation

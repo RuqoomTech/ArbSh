@@ -1,0 +1,15 @@
+{
+  "category": "wrapping",
+  "note": "lines are the logical lines of text when no row may exceed columns cells. A cell is one code point of the shaped row, except combining marks (no cell); a lam-alef ligature is one cell. Break after spaces, dropping the spaces at the break; a word longer than a row breaks between grapheme clusters. Lines are cut in logical order and only then reordered: rows are the terminal rows ArbSh writes, each line shaped on its own and reordered with the paragraph direction of the whole text (first strong character), not its own.",
+  "cases": [
+{ "id": "wrapping-first-logical-line-on-top", "text": "مرحبا بالعالم العربي", "columns": 10, "lines": ["مرحبا", "بالعالم", "العربي"], "rows": ["\uFE8E\uFE92\uFEA3\uFEAE\uFEE3", "\uFEE2\uFEDF\uFE8E\uFECC\uFEDF\uFE8E\uFE91", "\uFEF2\uFE91\uFEAE\uFECC\uFEDF\uFE8D"] },
+    { "id": "wrapping-paragraph-direction-carries", "text": "ملف 12 abc وملف 34", "columns": 9, "lines": ["ملف 12", "abc وملف", "34"], "rows": ["12 \uFED2\uFEE0\uFEE3", "\uFED2\uFEE0\uFEE3\uFEED abc", "34"] },
+    { "id": "wrapping-trailing-period-follows-paragraph", "text": "اكتب الأمر ls -la.", "columns": 10, "lines": ["اكتب الأمر", "ls -la."], "rows": ["\uFEAE\uFEE3\uFEF7\uFE8D \uFE90\uFE98\uFEDB\uFE8D", ".ls -la"] },
+    { "id": "wrapping-lam-alef-is-one-cell", "text": "لا لا لا", "columns": 3, "lines": ["لا لا", "لا"], "rows": ["\uFEFB \uFEFB", "\uFEFB"] },
+    { "id": "wrapping-marks-take-no-cell", "text": "ك\u064Eت\u064Eب\u064E ك\u064Eت\u064Eب\u064E", "columns": 7, "lines": ["ك\u064Eت\u064Eب\u064E ك\u064Eت\u064Eب\u064E"], "rows": ["\uFE90\u064E\uFE98\u064E\uFEDB\u064E \uFE90\u064E\uFE98\u064E\uFEDB\u064E"] },
+    { "id": "wrapping-long-word-breaks-between-clusters", "text": "ك\u064Eت\u064Eب\u064Eت\u0652", "columns": 3, "lines": ["ك\u064Eت\u064Eب\u064E", "ت\u0652"], "rows": ["\uFE90\u064E\uFE98\u064E\uFEDB\u064E", "\uFE95\u0652"] },
+    { "id": "wrapping-spaces-at-break-dropped", "text": "ملف  جديد", "columns": 4, "lines": ["ملف", "جديد"], "rows": ["\uFED2\uFEE0\uFEE3", "\uFEAA\uFEF3\uFEAA\uFE9F"] },
+    { "id": "wrapping-fits-unchanged", "text": "مرحبا", "columns": 5, "lines": ["مرحبا"], "rows": ["\uFE8E\uFE92\uFEA3\uFEAE\uFEE3"] },
+    { "id": "wrapping-ltr-paragraph", "text": "Error: ملف غير موجود", "columns": 12, "lines": ["Error: ملف", "غير موجود"], "rows": ["Error: \uFED2\uFEE0\uFEE3", "\uFEA9\uFEEE\uFE9F\uFEEE\uFEE3 \uFEAE\uFEF4\uFECF"] }
+  ]
+}

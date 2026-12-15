@@ -251,7 +251,7 @@ namespace ArbSh.Core.I18n
         /// P3: If a character is found in P2 and it is of type AL or R, then set the paragraph
         ///     embedding level to one; otherwise, set it to zero.
         /// </summary>
-        private static int DetermineParagraphLevel(string text, int baseLevel)
+        public static int DetermineParagraphLevel(string text, int baseLevel)
         {
             // If explicit level provided and valid, use it
             if (baseLevel >= 0 && baseLevel <= 1)

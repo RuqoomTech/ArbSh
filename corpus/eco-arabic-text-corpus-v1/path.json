@@ -1,0 +1,15 @@
+{
+  "category": "path",
+  "note": "path goes to the file system exactly as written: no normalization, no presentation forms, no reordering. row is how ArbSh draws it: each segment between / or \\ is shaped and reordered on its own with the direction of the whole path (first strong character), and the segments keep their order, from the left in a left-to-right path and from the right in a right-to-left one. Reordering a path as one text swaps neighbouring Arabic segments.",
+  "cases": [
+{ "id": "path-windows-absolute", "path": "C:\\مشاريع\\تقرير.baa", "row": "C:\\\uFECA\uFEF3\uFEAD\uFE8E\uFEB8\uFEE3\\\uFEAE\uFEF3\uFEAE\uFED8\uFE97.baa" },
+    { "id": "path-unix-absolute", "path": "/home/مستخدم/ملفات", "row": "/home/\uFEE1\uFEAA\uFEA8\uFE98\uFEB4\uFEE3/\uFE95\uFE8E\uFED4\uFEE0\uFEE3" },
+    { "id": "path-relative-arabic-first", "path": "مشاريع/تقرير.baa", "row": "baa.\uFEAE\uFEF3\uFEAE\uFED8\uFE97/\uFECA\uFEF3\uFEAD\uFE8E\uFEB8\uFEE3" },
+    { "id": "path-root-then-arabic", "path": "/مجلد/ملف", "row": "\uFED2\uFEE0\uFEE3/\uFEAA\uFEE0\uFEA0\uFEE3/" },
+    { "id": "path-spaces-and-digits", "path": "مجلد جديد/ملف 2.txt", "row": "txt.2 \uFED2\uFEE0\uFEE3/\uFEAA\uFEF3\uFEAA\uFE9F \uFEAA\uFEE0\uFEA0\uFEE3" },
+    { "id": "path-digits-in-name", "path": "تقرير-2026.txt", "row": "txt.2026-\uFEAE\uFEF3\uFEAE\uFED8\uFE97" },
+    { "id": "path-mark-in-name", "path": "م\u064Fلف.baa", "row": "baa.\uFED2\uFEE0\uFEE3\u064F" },
+    { "id": "path-not-normalized", "path": "مجلدا\u0654", "row": "\uFE8D\u0654\uFEAA\uFEE0\uFEA0\uFEE3" },
+    { "id": "path-latin-only", "path": "C:\\Users\\dev\\file.txt", "row": "C:\\Users\\dev\\file.txt" }
+  ]
+}

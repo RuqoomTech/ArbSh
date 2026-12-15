@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using ArbSh.Console.I18n;
+using ArbSh.Core;
 using ArbSh.Core.Hosting;
 using ArbSh.Core.I18n;
 using Xunit;
@@ -179,5 +180,29 @@ public class ArabicTextCorpusTests
                 Assert.Equal(row, ConsoleRTLDisplay.ProcessTextForRTLDisplay(equivalent.GetString()!));
             }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Ids), "wrapping")]
+    public void Wrapping(string id)
+    {
+        JsonElement c = Case("wrapping", id);
+        string text = Text(c, "text");
+        int columns = c.GetProperty("columns").GetInt32();
+        Assert.Equal(c.GetProperty("lines").EnumerateArray().Select(l => l.GetString()), ConsoleRTLDisplay.WrapLogicalLines(text, columns));
+        Assert.Equal(c.GetProperty("rows").EnumerateArray().Select(r => r.GetString()), ConsoleRTLDisplay.WrapForRTLDisplay(text, columns));
+    }
+
+    [Theory]
+    [MemberData(nameof(Ids), "path")]
+    public void PathCase(string id)
+    {
+        JsonElement c = Case("path", id);
+        string path = Text(c, "path");
+        Assert.Equal(Text(c, "row"), ConsoleRTLDisplay.ProcessPathForRTLDisplay(path));
+
+        // The shell hands the file system the path it was given (single quotes take no escapes).
+        ParsedCommand command = Parser.Parse($"ls '{path}'").Single().Single();
+        Assert.Equal(path, Assert.Single(command.InvocationArguments));
     }
 }
