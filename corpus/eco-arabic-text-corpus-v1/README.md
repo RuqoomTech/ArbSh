@@ -51,6 +51,6 @@
 | المستهلك | الحالة |
 |---|---|
 | أربش | المرجع؛ يمر بكل الحالات |
-| قلم | مخطط: `clipboard` في لوحة الطرفية، ثم `grapheme` و`cursor` و`selection` في المحرر |
+| قلم | `clipboard` كلها في لوحة الطرفية (`test_terminal_view`، قلم `f37a2aa`)؛ مخطط: `grapheme` و`cursor` و`selection` في المحرر |
 | Pyramid-Engine | مخطط: `shaping` و`bidi` |
 | PyramidOS | جزء محدود للطرفية بعد فتح مرحلة الطرفية العربية |
